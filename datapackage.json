@@ -339,32 +339,32 @@
           },
           {
             "calculate": "toNumber(datum.gasoline_used)",
-            "as": "g0"
+            "as": "gg0"
           },
           {
             "calculate": "toNumber(datum.diesel_and_heating_oil_used)",
-            "as": "d0"
+            "as": "dd0"
           },
           {
             "calculate": "toNumber(datum.jet_fuel_used)",
-            "as": "j0"
+            "as": "jj0"
           },
           {
             "window": [
               {
                 "op": "mean",
-                "field": "g0",
-                "as": "g"
+                "field": "gg0",
+                "as": "gg"
               },
               {
                 "op": "mean",
-                "field": "d0",
-                "as": "d"
+                "field": "dd0",
+                "as": "dd"
               },
               {
                 "op": "mean",
-                "field": "j0",
-                "as": "j"
+                "field": "jj0",
+                "as": "jj"
               },
               {
                 "op": "row_number",
@@ -389,10 +389,10 @@
           {
             "transform": [
               {
-                "filter": "isValid(datum.g) && datum.g !== ''"
+                "filter": "isValid(datum.gg) && datum.gg !== ''"
               },
               {
-                "calculate": "toNumber(datum.g)*(1)",
+                "calculate": "toNumber(datum.gg)*(1)",
                 "as": "v"
               }
             ],
@@ -445,10 +445,10 @@
           {
             "transform": [
               {
-                "filter": "isValid(datum.d) && datum.d !== ''"
+                "filter": "isValid(datum.dd) && datum.dd !== ''"
               },
               {
-                "calculate": "toNumber(datum.d)*(1)",
+                "calculate": "toNumber(datum.dd)*(1)",
                 "as": "v"
               }
             ],
@@ -501,10 +501,10 @@
           {
             "transform": [
               {
-                "filter": "isValid(datum.j) && datum.j !== ''"
+                "filter": "isValid(datum.jj) && datum.jj !== ''"
               },
               {
-                "calculate": "toNumber(datum.j)*(1)",
+                "calculate": "toNumber(datum.jj)*(1)",
                 "as": "v"
               }
             ],
@@ -560,7 +560,7 @@
                 "filter": "datum.day == '2005-01-07'"
               },
               {
-                "calculate": "toNumber(datum.g)*(1)",
+                "calculate": "toNumber(datum.gg)*(1)",
                 "as": "v"
               },
               {
@@ -614,7 +614,7 @@
                 "filter": "datum.day == '2005-01-07'"
               },
               {
-                "calculate": "toNumber(datum.d)*(1)",
+                "calculate": "toNumber(datum.dd)*(1)",
                 "as": "v"
               },
               {
@@ -668,7 +668,7 @@
                 "filter": "datum.day == '2005-01-07'"
               },
               {
-                "calculate": "toNumber(datum.j)*(1)",
+                "calculate": "toNumber(datum.jj)*(1)",
                 "as": "v"
               },
               {
@@ -722,7 +722,7 @@
                 "filter": "datum.day == datum.last"
               },
               {
-                "calculate": "toNumber(datum.g)*(1)",
+                "calculate": "toNumber(datum.gg)*(1)",
                 "as": "v"
               },
               {
@@ -775,7 +775,7 @@
                 "filter": "datum.day == datum.last"
               },
               {
-                "calculate": "toNumber(datum.d)*(1)",
+                "calculate": "toNumber(datum.dd)*(1)",
                 "as": "v"
               },
               {
@@ -828,7 +828,7 @@
                 "filter": "datum.day == datum.last"
               },
               {
-                "calculate": "toNumber(datum.j)*(1)",
+                "calculate": "toNumber(datum.jj)*(1)",
                 "as": "v"
               },
               {
