@@ -64,7 +64,7 @@
           {
             "name": "refinery_use_pct",
             "type": "number",
-            "description": "How much of US refinery capacity was in use, %."
+            "description": "How much of US refinery capacity was in use, %. The EIA counts everything put into the distillation units, not only crude oil, so this is a little higher than crude_oil_refined divided by refinery_capacity."
           },
           {
             "name": "crude_oil_refined",
@@ -574,8 +574,8 @@
               "fontWeight": 600,
               "color": "#111827",
               "align": "center",
-              "dx": 0,
-              "dy": -16
+              "dx": -8,
+              "dy": -20
             },
             "encoding": {
               "x": {

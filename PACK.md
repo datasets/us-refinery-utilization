@@ -4,7 +4,7 @@ url: https://datahub.io/core/us-refinery-utilization
 image: chart.png
 alt: Line chart of the share of US refinery capacity in use, by week since 1991. It moves mostly between 80% and 97%, falls to 56% in February 2021 and reaches 98% in December 2026. Source, US Energy Information Administration.
 utm_campaign: us_refinery_utilization
-factcheck: independent agent, 26 December 2026
+factcheck: independent agent, 26 December 2026; all points fixed
 ---
 
 # Promotion pack: us-refinery-utilization

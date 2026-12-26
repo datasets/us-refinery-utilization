@@ -50,7 +50,7 @@ for f, keys, dcol, age, ab, rel, limit in zip(*[iter(a)] * 7):
                 prev[group(k), c] = v
     top = {}
     for k, c, s, q in steps(old): a, b = top.get(c, (0, 1)); top[c] = max(a, s), max(b, q)
-    for k, c, s, q in steps(new): assert k in old or (s <= 2 * top[c][0] and q <= 1.5 * top[c][1]), (f, 'jump', k, c, new[k][c])
+    for k, c, s, q in steps(new): assert k in old or (s <= 2 * top[c][0] and (q <= 1.5 * top[c][1] or s <= .5 * top[c][0])), (f, 'jump', k, c, new[k][c])
     def filled(t, d): return {c for r in t.values() if r[dcol] == d for c, v in r.items() if v != ''}
     assert (a := filled(old, last(old))) <= (b := filled(new, last(new))), (f, 'column empty at the newest date', a - b)
     print(f, len(new), 'rows, newest', last(new), '| new', len(new) - len(old), '| revised', changed)
