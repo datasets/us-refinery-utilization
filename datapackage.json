@@ -311,7 +311,7 @@
     {
       "name": "demand",
       "title": "The US used 6% less gasoline in 2026 than in 2019",
-      "description": "Million barrels a day, average of the past 52 weeks, to 18 December 2026.",
+      "description": "Million barrels a day, average of the past 52 weeks.",
       "resources": [
         "weekly"
       ],
