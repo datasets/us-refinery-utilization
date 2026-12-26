@@ -1,0 +1,882 @@
+{
+  "name": "us-refinery-utilization",
+  "title": "US Refinery Utilization and Fuel Demand, Weekly",
+  "description": "US oil refineries ran at 98.2% of capacity in the week to 18 December 2026, the most since New Year 1999. How hard refineries run and how much gasoline, diesel and jet fuel the US uses, every week since 1991.",
+  "keywords": [
+    "refinery utilization",
+    "US refineries",
+    "gasoline demand",
+    "diesel demand",
+    "jet fuel demand",
+    "product supplied",
+    "EIA weekly petroleum status"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: Weekly Inputs and Utilization",
+      "path": "https://www.eia.gov/dnav/pet/pet_pnp_wiup_dcu_nus_w.htm"
+    },
+    {
+      "title": "US Energy Information Administration: Weekly Product Supplied",
+      "path": "https://www.eia.gov/dnav/pet/pet_cons_wpsup_k_w.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "maxLagDays": 24,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "weekly": {
+          "key": "week",
+          "dateField": "week",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "weekly",
+      "path": "data/weekly.csv",
+      "title": "US refinery use and fuel demand, by week",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "week"
+        ],
+        "fields": [
+          {
+            "name": "week",
+            "type": "date",
+            "description": "Friday on which the week ended."
+          },
+          {
+            "name": "refinery_use_pct",
+            "type": "number",
+            "description": "How much of US refinery capacity was in use, %."
+          },
+          {
+            "name": "crude_oil_refined",
+            "type": "number",
+            "description": "Crude oil that refineries processed, million barrels a day."
+          },
+          {
+            "name": "refinery_capacity",
+            "type": "number",
+            "description": "Crude oil that US refineries can process, million barrels a day."
+          },
+          {
+            "name": "gasoline_used",
+            "type": "number",
+            "description": "Gasoline used, million barrels a day."
+          },
+          {
+            "name": "diesel_and_heating_oil_used",
+            "type": "number",
+            "description": "Diesel and heating oil (distillate fuel oil) used, million barrels a day."
+          },
+          {
+            "name": "jet_fuel_used",
+            "type": "number",
+            "description": "Jet fuel used, million barrels a day."
+          },
+          {
+            "name": "propane_used",
+            "type": "number",
+            "description": "Propane and propylene used, million barrels a day, from April 2004."
+          },
+          {
+            "name": "heavy_fuel_oil_used",
+            "type": "number",
+            "description": "Heavy fuel oil for ships and power plants (residual fuel oil) used, million barrels a day."
+          },
+          {
+            "name": "all_oil_products_used",
+            "type": "number",
+            "description": "All oil products used, million barrels a day, with some not listed here."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "refineries",
+      "title": "US refineries ran at 98.2% of capacity in the week to 18 December 2026, the most since New Year 1999",
+      "description": "% of refinery capacity in use, by week since 1991. The axis starts at 50%.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.refinery_use_pct) && datum.refinery_use_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.refinery_use_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.4,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% of refinery capacity",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 50,
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Refinery use, % of capacity",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2021-02-26'"
+              },
+              {
+                "calculate": "toNumber(datum.refinery_use_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'56%, February 2021'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -6,
+              "dy": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% of refinery capacity",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 50,
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.refinery_use_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% of refinery capacity",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 50,
+                  "zero": false,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "demand",
+      "title": "The US used 6% less gasoline in 2026 than in 2019",
+      "description": "Million barrels a day, average of the past 52 weeks, to 18 December 2026.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.gasoline_used)",
+            "as": "g0"
+          },
+          {
+            "calculate": "toNumber(datum.diesel_and_heating_oil_used)",
+            "as": "d0"
+          },
+          {
+            "calculate": "toNumber(datum.jet_fuel_used)",
+            "as": "j0"
+          },
+          {
+            "window": [
+              {
+                "op": "mean",
+                "field": "g0",
+                "as": "g"
+              },
+              {
+                "op": "mean",
+                "field": "d0",
+                "as": "d"
+              },
+              {
+                "op": "mean",
+                "field": "j0",
+                "as": "j"
+              },
+              {
+                "op": "row_number",
+                "as": "rn"
+              }
+            ],
+            "frame": [
+              -51,
+              0
+            ],
+            "sort": [
+              {
+                "field": "week"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rn >= 52"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.g) && datum.g !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.g)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Gasoline, million barrels a day",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.d) && datum.d !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.d)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Diesel and heating oil, million barrels a day",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.j) && datum.j !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.j)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Jet fuel, million barrels a day",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2005-01-07'"
+              },
+              {
+                "calculate": "toNumber(datum.g)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Gasoline'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": -16
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2005-01-07'"
+              },
+              {
+                "calculate": "toNumber(datum.d)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Diesel and heating oil'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 6,
+              "dy": -16
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2005-01-07'"
+              },
+              {
+                "calculate": "toNumber(datum.j)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Jet fuel'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.g)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.1f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.d)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.1f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.j)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.1f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels a day, average of the past year",
+                  "tickCount": 6,
+                  "format": "d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
